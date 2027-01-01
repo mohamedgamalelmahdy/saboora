@@ -686,6 +686,72 @@
     updateCalcScreen();
   }
 
+
+  /* ---------------- sticker library ---------------- */
+  function buildStickers() {
+    var grid = document.getElementById('stickersGrid');
+    var html = '<div class="st-sec">علامات وأسهم</div>';
+    SB.stickers.forEach(function (s, i) {
+      if (i === 6) html += '<div class="st-sec">فقاعات وإطارات</div>';
+      if (i === 10) html += '<div class="st-sec">فيزياء ورياضة</div>';
+      html += '<button type="button" class="st-btn" data-st="' + s.id + '"><canvas width="84" height="84"></canvas><span>' + s.label + '</span></button>';
+    });
+    grid.innerHTML = html;
+    grid.querySelectorAll('.st-btn').forEach(function (btn) {
+      var cv = btn.querySelector('canvas');
+      var c = cv.getContext('2d');
+      var st = SB.stickers.filter(function (x) { return x.id === btn.dataset.st; })[0];
+      c.clearRect(0, 0, cv.width, cv.height);
+      SB.drawStickerInto(c, st.id, cv.width, cv.height, st.c, 5);
+      btn.addEventListener('click', function () {
+        addSticker(btn.dataset.st);
+        if (window.innerWidth <= 820) closeStickers();
+      });
+    });
+    document.getElementById('stickersClose').addEventListener('click', closeStickers);
+  }
+
+  function addSticker(id) {
+    var st = SB.stickers.filter(function (x) { return x.id === id; })[0] || SB.stickers[0];
+    var s = SB.canvasSize();
+    var c = SB.screenToWorld(s.w / 2, s.h / 2);
+    var size = st.id === 'frame' || st.id === 'frameDash' ? 300 : 170;
+    var hgt = st.id === 'frame' || st.id === 'frameDash' ? 190 : 170;
+    SB.pushHistory();
+    var o = { id: SB.uid(), type: 'sticker', kind: st.id, x: c.x - size / 2, y: c.y - hgt / 2, w: size, h: hgt, rot: 0, color: st.c, strokeW: 4 };
+    SB.curPage().objects.push(o);
+    SB.session.sel = o.id;
+    SB.setTool('select', true);
+    SB.onSelection(o);
+    SB.markDirty(); SB.scheduleSave();
+    toast('ستيكر: ' + st.label);
+  }
+
+  function showStickers() {
+    document.getElementById('stickersPanel').hidden = false;
+    hideCalc(); hideMenu(); closeSymbols();
+  }
+  function closeStickers() { document.getElementById('stickersPanel').hidden = true; }
+  function toggleStickers() {
+    var el = document.getElementById('stickersPanel');
+    if (el.hidden) showStickers(); else closeStickers();
+  }
+
+  /* ---------------- theme ---------------- */
+  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.6 4a8.5 8.5 0 1 0 10.4 10.5z"/></svg>';
+
+  function applyTheme(t, save) {
+    SB.settings.theme = t;
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+    var b = document.getElementById('btnTheme');
+    if (b) { b.innerHTML = t === 'dark' ? SUN : MOON; b.title = t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'; }
+    if (save) { try { localStorage.setItem('saboora.settings', JSON.stringify(SB.settings)); } catch (e) {} }
+    SB.markDirty();
+    if (SB.render) SB.render();
+  }
+  function toggleTheme() { applyTheme(SB.settings.theme === 'dark' ? 'light' : 'dark', true); }
+
   /* ---------------- electrical symbols panel ---------------- */
   function buildSymbols() {
     var grid = document.getElementById('symbolsGrid');
@@ -723,7 +789,7 @@
 
   function showSymbols() {
     document.getElementById('symbolsPanel').hidden = false;
-    hideCalc(); hideMenu();
+    hideCalc(); hideMenu(); closeStickers();
   }
   function closeSymbols() { document.getElementById('symbolsPanel').hidden = true; }
   function toggleSymbols() {
@@ -748,7 +814,9 @@
     calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/>',
     bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
     grid: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/>',
-    reset: '<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 19v-5h5"/>'
+    reset: '<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 19v-5h5"/>',
+    star: '<path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/>',
+    moon: '<path d="M20 14.5A8.2 8.2 0 0 1 9.6 4a8.5 8.5 0 1 0 10.4 10.5z"/>'
   };
 
   function menuIcon(k) {
@@ -759,6 +827,7 @@
     var body = document.getElementById('menuBody');
     var groups = [
       { sec: 'الأدوات السريعة', items: [
+        { label: 'مكتبة الستيكرز', ic: 'star', fn: toggleStickers },
         { label: 'آلة حاسبة علمية', ic: 'calc', fn: toggleCalc },
         { label: 'الرموز الكهربية', ic: 'bolt', fn: toggleSymbols }
       ] },
@@ -782,6 +851,7 @@
         { label: 'ملاءمة المحتوى', ic: 'fit', fn: function () { SB.fitToContent(); } }
       ] },
       { sec: 'إعدادات', items: [
+        { label: 'الوضع الليلي', ic: 'moon', toggle: function () { return SB.settings.theme === 'dark'; }, fn: toggleTheme },
         { label: 'شبكة النقط', ic: 'grid', toggle: function () { return SB.settings.grid; }, fn: toggleGrid },
         { label: 'مسح بيانات السبورة من المتصفح', ic: 'reset', fn: resetAll, danger: true }
       ] }
@@ -870,6 +940,8 @@
     });
     document.getElementById('btnCalc').addEventListener('click', toggleCalc);
     document.getElementById('btnSymbols').addEventListener('click', toggleSymbols);
+    document.getElementById('btnStickers').addEventListener('click', toggleStickers);
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
     document.getElementById('btnMenu').addEventListener('click', toggleMenu);
     document.getElementById('importFile').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
@@ -939,10 +1011,11 @@
 
   /* ---------------- init ---------------- */
   function init() {
-    SB.settings = { grid: true };
+    SB.settings = { grid: true, theme: 'light' };
     try {
       var st = JSON.parse(localStorage.getItem('saboora.settings') || 'null');
       if (st && typeof st.grid === 'boolean') SB.settings.grid = st.grid;
+      if (st && (st.theme === 'dark' || st.theme === 'light')) SB.settings.theme = st.theme;
     } catch (e) {}
     var loaded = SB.load();
     if (!loaded) { seed(); SB.saveNow(); }
@@ -951,6 +1024,8 @@
     buildToolbar();
     buildCalc();
     buildSymbols();
+    buildStickers();
+    applyTheme(SB.settings.theme || 'light', false);
     buildMenu();
     bindZoom();
     bindSymbols();
