@@ -102,7 +102,7 @@ svg{width:20px;height:20px;flex:none}
 #board.space{cursor:grab}
 
 .zoom-pill{
-  position:absolute;inset-inline-start:14px;bottom:14px;display:flex;align-items:center;gap:2px;
+  position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:2px;
   background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm);
   padding:4px;z-index:12;
 }
@@ -116,7 +116,7 @@ svg{width:20px;height:20px;flex:none}
 .zoom-pill svg{width:16px;height:16px}
 
 .save-status{
-  direction:rtl;position:absolute;inset-inline-end:14px;bottom:14px;display:flex;align-items:center;gap:7px;
+  direction:rtl;position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:7px;
   background:var(--white);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);
   padding:7px 13px;font-size:12px;font-weight:600;color:#54677A;z-index:12;
 }
@@ -133,7 +133,7 @@ svg{width:20px;height:20px;flex:none}
 
 /* ---------- symbol bar ---------- */
 .symbar{
-  position:absolute;inset-inline-start:50%;transform:translateX(-50%);top:10px;
+  position:absolute;left:50%;transform:translateX(-50%);top:10px;
   display:none;gap:4px;background:var(--white);border:1px solid var(--line);border-radius:12px;
   box-shadow:var(--shadow);padding:6px;z-index:25;max-width:calc(100% - 24px);overflow-x:auto;
 }
@@ -165,7 +165,7 @@ svg{width:20px;height:20px;flex:none}
 
 /* ---------- pages panel ---------- */
 .pages{
-  direction:rtl;background:var(--white);border-inline-start:1px solid var(--line);
+  direction:rtl;background:var(--white);border-left:1px solid var(--line);
   display:flex;flex-direction:column;min-height:0;z-index:20;
 }
 .pages-head{
@@ -270,21 +270,22 @@ svg{width:20px;height:20px;flex:none}
   .stage{grid-row:1}
 
   .pages{
-    position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(268px,84vw);
+    position:fixed;top:0;bottom:0;right:0;width:min(268px,84vw);
     transform:translateX(100%);transition:transform .22s ease;z-index:45;box-shadow:-8px 0 30px rgba(15,42,61,.18);
   }
   .pages.open{transform:translateX(0)!important}
 
-  .zoom-pill{inset-inline-start:10px;bottom:12px;padding:3px}
+  .zoom-pill{left:10px;bottom:12px;padding:3px}
   .zoom-pill button{min-width:30px;height:28px}
   .zoom-pill .zoom-val{min-width:42px;font-size:11px}
-  .save-status{inset-inline-end:10px;bottom:12px;padding:6px 11px;font-size:11px}
+  .save-status{right:10px;bottom:12px;padding:6px 11px;font-size:11px}
   .hint{display:none}
   .symbar{top:8px;padding:5px}
   .symbar button{min-width:32px;height:30px;font-size:15px}
   .inspector{bottom:64px;padding:6px 8px;gap:8px;border-radius:12px}
   .sw{width:22px;height:22px}
   .toast{bottom:96px}
+  .pages{border-left:0;border-right:1px solid var(--line)}
 }
 
 /* ---------- floating menu ---------- */
