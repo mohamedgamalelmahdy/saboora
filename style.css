@@ -343,7 +343,7 @@ svg{width:20px;height:20px;flex:none}
 .calc-screen{background:#F7FAFC;padding:10px 14px 8px;text-align:left;direction:ltr;min-height:74px}
 .calc-expr{font-size:15px;font-weight:600;color:#5A6E7E;min-height:22px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .calc-res{font-size:26px;font-weight:800;color:var(--navy);min-height:34px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.calc-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px}
+.calc-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:10px;direction:ltr}
 .calc-pad button{
   height:44px;border-radius:11px;background:#F2F5F8;font-size:15px;font-weight:700;color:#26384A;
   display:grid;place-items:center;transition:.12s background,.12s transform;
