@@ -891,7 +891,7 @@
     var ox = ((v.x % step) + step) % step;
     var oy = ((v.y % step) + step) % step;
     c.save();
-    c.fillStyle = (SB.settings && SB.settings.theme === 'dark') ? '#26374380' : '#DCE3E9';
+    c.fillStyle = (SB.settings && SB.settings.theme === 'dark') ? '#C9D6E0' : '#DCE3E9';
     var r = Math.max(1, Math.min(1.5, 1.2 * v.z));
     for (var x = ox; x < W; x += step) {
       for (var y = oy; y < H; y += step) {
@@ -977,7 +977,7 @@
     var v = SB.view();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#FAFBFC';
+    ctx.fillStyle = (SB.settings && SB.settings.theme === 'dark') ? '#E9EFF4' : '#FAFBFC';
     ctx.fillRect(0, 0, W, H);
     drawDots(ctx);
     ctx.save();
