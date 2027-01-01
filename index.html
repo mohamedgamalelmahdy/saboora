@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101132459">
+<link rel="stylesheet" href="style.css?v=20270101135307">
 </head>
 <body>
 
@@ -22,7 +22,7 @@
       </svg>
     </span>
     <span class="brand-text">
-      <span class="brand-title">سبورة الباشمهندس</span>
+      <span class="brand-line"><span class="brand-title">سبورة الباشمهندس</span><span class="ver" title="إصدار السبورة">v3</span></span>
       <span class="brand-sub">PHYSICS • WHITEBOARD</span>
     </span>
   </div>
@@ -33,11 +33,13 @@
   </div>
 
   <div class="actions">
-    <button class="btn ghost icon-only" id="btnSymbols" type="button" title="الرموز الكهربية" aria-label="الرموز الكهربية">
+    <button class="btn ghost" id="btnSymbols" type="button" title="الرموز الكهربية">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>
+      <span class="btn-label">رموز كهربية</span>
     </button>
-    <button class="btn ghost icon-only" id="btnCalc" type="button" title="آلة حاسبة" aria-label="آلة حاسبة">
+    <button class="btn ghost" id="btnCalc" type="button" title="آلة حاسبة">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>
+      <span class="btn-label">آلة حاسبة</span>
     </button>
     <button class="btn primary" id="btnSave" type="button" title="حفظ الآن">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4"/><path d="M8.5 14h7"/></svg>
@@ -46,9 +48,11 @@
     <button class="btn ghost" id="btnMenu" type="button" title="كل الأوامر">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       <span class="btn-label">مهام</span>
+      <svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
     </button>
-    <button class="btn ghost icon-only mobile-only" id="btnPages" type="button" title="الصفحات">
+    <button class="btn ghost mobile-only" id="btnPages" type="button" title="الصفحات">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="16" rx="2"/><path d="M18 7v13"/></svg>
+      <span class="btn-label">الصفحات</span>
     </button>
   </div>
 </header>
@@ -136,7 +140,7 @@
 
   <div class="menu-panel" id="menuPanel" hidden>
     <div class="menu-head">
-      <strong>مهام</strong>
+      <strong>مهام <span class="menu-ver">v3</span></strong>
       <button type="button" id="menuClose" aria-label="قفل">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -164,7 +168,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <input type="file" id="importFile" accept=".json,application/json" hidden>
-<script src="app.js?v=20270101132459"></script>
-<script src="ui.js?v=20270101132459"></script>
+<script src="app.js?v=20270101135307"></script>
+<script src="ui.js?v=20270101135307"></script>
 </body>
 </html>
