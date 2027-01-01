@@ -10,7 +10,7 @@
     { bg: '#E6DEF9', bar: '#8B7FD4' }
   ];
   var INK = ['#0F2A3D', '#F2A33C', '#D9534F', '#2E9E6B', '#3E7CB1', '#7C8B99'];
-  var LS_KEY = 'saboora.v1';
+  var LS_KEY = 'saboora.v2';
 
   function $(s, r) { return (r || document).querySelector(s); }
   function uid() { return 'o' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3); }
@@ -677,7 +677,11 @@
   var needFrame = true;
   function loop() {
     var laserAlive = session.laser && session.laser.length;
-    if (session.dirty || laserAlive) { session.dirty = false; render(); }
+    if (session.dirty || laserAlive) {
+      session.dirty = false;
+      render();
+      if (SB.updateEmptyState) SB.updateEmptyState();
+    }
     requestAnimationFrame(loop);
   }
 
