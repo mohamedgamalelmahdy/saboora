@@ -99,7 +99,10 @@
     var s = (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
     return SB.toAr(s);
   }
+  var thumbTimer = 0;
   SB.onSaving = function () {
+    clearTimeout(thumbTimer);
+    thumbTimer = setTimeout(refreshThumbs, 800);
     var el = document.getElementById('saveStatus');
     el.className = 'save-status saving';
     document.getElementById('saveText').textContent = 'جارٍ الحفظ…';
@@ -250,7 +253,24 @@
   }
 
   /* ---------------- pages panel ---------------- */
+  var thumbCanvases = [];
+
+  function refreshThumbs() {
+    thumbCanvases.forEach(function (entry) {
+      var p = state.pages[entry.i];
+      if (!p || !entry.cv) return;
+      var c = entry.cv.getContext('2d');
+      SB.paintFitted(c, p, entry.cv.width, entry.cv.height, 1, null);
+    });
+    var items = document.querySelectorAll('.page-item');
+    items.forEach(function (el, i) { el.classList.toggle('active', i === state.active); });
+    var lt = document.getElementById('lessonTitle');
+    if (lt) lt.textContent = SB.curPage().name;
+  }
+  SB.refreshThumbs = refreshThumbs;
+
   function renderPages() {
+    thumbCanvases = [];
     var list = document.getElementById('pagesList');
     var count = document.getElementById('pagesCount');
     count.textContent = SB.toAr(state.pages.length);
@@ -276,6 +296,7 @@
 
       var c = cv.getContext('2d');
       SB.paintFitted(c, p, cv.width, cv.height, 1, null);
+      thumbCanvases.push({ i: i, cv: cv });
 
       item.addEventListener('click', function (e) {
         if (e.target.closest('.page-menu')) return;
