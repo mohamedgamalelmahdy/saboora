@@ -17,16 +17,16 @@
     laser: '<circle cx="12" cy="12" r="2.8"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6.2 6.2l2 2M15.8 15.8l2 2M17.8 6.2l-2 2M8.2 15.8l-2 2"/>'
   };
   var TOOLS = [
-    { id: 'select', label: 'تحديد وتحريك' },
-    { id: 'sticky', label: 'ستيكي نوت' },
-    { id: 'rect', label: 'مستطيل' },
-    { id: 'ellipse', label: 'دايرة' },
-    { id: 'arrow', label: 'سهم' },
-    { id: 'line', label: 'خط' },
-    { id: 'pen', label: 'قلم' },
-    { id: 'text', label: 'نص' },
-    { id: 'eraser', label: 'ممحاة' },
-    { id: 'laser', label: 'ليزر' }
+    { id: 'select', label: 'تحديد وتحريك', short: 'تحديد' },
+    { id: 'eraser', label: 'ممحاة (امسح بالسحب)', short: 'ممحاة' },
+    { id: 'sticky', label: 'ستيكي نوت', short: 'ستيكي' },
+    { id: 'text', label: 'نص', short: 'نص' },
+    { id: 'rect', label: 'مستطيل', short: 'مستطيل' },
+    { id: 'ellipse', label: 'دايرة', short: 'دايرة' },
+    { id: 'arrow', label: 'سهم', short: 'سهم' },
+    { id: 'line', label: 'خط', short: 'خط' },
+    { id: 'pen', label: 'قلم', short: 'قلم' },
+    { id: 'laser', label: 'ليزر', short: 'ليزر' }
   ];
 
   /* ---------------- toolbar ---------------- */
@@ -37,22 +37,57 @@
   function buildToolbar() {
     var bar = document.getElementById('toolbar');
     var html = '';
-    TOOLS.forEach(function (t, i) {
-      html += '<button type="button" class="tool" data-tool="' + t.id + '" title="' + t.label + '" aria-label="' + t.label + '">' + svg(t.id) + '</button>';
-      if (t.id === 'select' || t.id === 'eraser') html += '<span class="tool-sep"></span>';
+    TOOLS.forEach(function (t) {
+      html += '<button type="button" class="tool" data-tool="' + t.id + '" title="' + t.label + '" aria-label="' + t.label + '">' +
+        svg(t.id) + '<span class="lbl">' + t.short + '</span></button>';
+      if (t.id === 'select' || t.id === 'laser') html += '<span class="tool-sep"></span>';
     });
     html += '<span class="tool-spacer"></span>';
-    html += '<button type="button" class="tool-sub" id="undoBtn" title="تراجع (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M4.5 11.5h9a5.5 5.5 0 0 1 0 11H10"/></svg></button>';
-    html += '<button type="button" class="tool-sub" id="redoBtn" title="إعادة (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l4.5 4.5L15 16"/><path d="M19.5 11.5h-9a5.5 5.5 0 0 0 0 11H14"/></svg></button>';
-    html += '<button type="button" class="tool-sub" id="fsBtn" title="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>';
+    html += '<button type="button" class="tool util" id="undoBtn" title="تراجع (Ctrl+Z)" aria-label="تراجع">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7L4.5 11.5 9 16"/><path d="M4.5 11.5h9a5.5 5.5 0 0 1 0 11H10"/></svg><span class="lbl">تراجع</span></button>';
+    html += '<button type="button" class="tool util" id="redoBtn" title="إعادة (Ctrl+Shift+Z)" aria-label="إعادة">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l4.5 4.5L15 16"/><path d="M19.5 11.5h-9a5.5 5.5 0 0 0 0 11H14"/></svg><span class="lbl">إعادة</span></button>';
+    html += '<button type="button" class="tool util danger" id="delBtn" title="حذف العنصر المحدد" aria-label="حذف العنصر المحدد">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10.5 11v5M13.5 11v5"/></svg><span class="lbl">حذف</span></button>';
+    html += '<button type="button" class="tool util danger" id="clearBtn" title="مسح كل العناصر في الصفحة" aria-label="مسح الكل">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13"/><path d="M9 7V5h5v2"/><path d="M6.5 7l.8 12h8.4l.8-12"/><path d="M19.5 4.5l1 1M20.5 9h1.5M17.5 4h1.5"/></svg><span class="lbl">مسح الكل</span></button>';
+    html += '<button type="button" class="tool util fs-btn" id="fsBtn" title="ملء الشاشة" aria-label="ملء الشاشة">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><span class="lbl">شاشة</span></button>';
     bar.innerHTML = html;
 
-    bar.querySelectorAll('.tool').forEach(function (b) {
+    bar.querySelectorAll('.tool[data-tool]').forEach(function (b) {
       b.addEventListener('click', function () { SB.setTool(b.dataset.tool); });
     });
     document.getElementById('undoBtn').addEventListener('click', function () { SB.undo(); });
     document.getElementById('redoBtn').addEventListener('click', function () { SB.redo(); });
     document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
+    document.getElementById('delBtn').addEventListener('click', deleteSelected);
+    document.getElementById('clearBtn').addEventListener('click', clearPage);
+  }
+
+  function deleteSelected() {
+    if (!SB.session.sel) { toast('اختار عنصر الأول (بأداة التحديد)'); return; }
+    SB.deleteSelection();
+    toast('تم حذف العنصر');
+  }
+
+  function clearPage() {
+    var n = SB.curPage().objects.length;
+    if (!n) { toast('الصفحة فاضية بالفعل'); return; }
+    SB.openModal({
+      title: 'مسح الكل',
+      text: 'هتمسح كل العناصر اللي في «' + SB.curPage().name + '» (مش هيتمسح باقي الصفحات). متأكد؟',
+      input: false,
+      okText: 'امسح',
+      onOk: function () {
+        SB.pushHistory();
+        SB.curPage().objects = [];
+        SB.session.sel = null;
+        SB.onSelection(null);
+        SB.markDirty(); SB.saveNow();
+        toast('تم مسح الصفحة');
+      }
+    });
   }
 
   function toggleFullscreen() {
@@ -531,24 +566,18 @@
     });
   }
 
-  /* ---------------- seed ---------------- */
+  /* ---------------- first run: empty board ---------------- */
   function seed() {
-    var p1 = SB.newPage('درس الفيزياء — الفصل الثالث');
-    p1.objects = [
-      { id: SB.uid(), type: 'rect', x: 520, y: 92, w: 320, h: 124, rot: 0, color: '#E1E8EE', strokeW: 2, dash: false, fill: '#FFFFFF', radius: 14 },
-      { id: SB.uid(), type: 'text', x: 545, y: 118, w: 270, h: 90, rot: 0, align: 'center', text: 'مقاومات على التوالي\nR\u209C = R\u2081 + R\u2082', color: '#20303D', fontSize: 24 },
-      { id: SB.uid(), type: 'sticky', x: 120, y: 150, w: 250, h: 180, rot: 0, color: 0, text: 'قانون أوم\nV = I × R' },
-      { id: SB.uid(), type: 'sticky', x: 560, y: 290, w: 250, h: 170, rot: 0, color: 1, text: 'المقاومة تزيد\nبزيادة الطول' },
-      { id: SB.uid(), type: 'sticky', x: 180, y: 420, w: 250, h: 160, rot: 0, color: 2, text: 'التوصيل على التوالي' },
-      { id: SB.uid(), type: 'arrow', x1: 372, y1: 240, x2: 548, y2: 285, color: '#5B7A90', strokeW: 2, dash: true },
-      { id: SB.uid(), type: 'arrow', x1: 250, y1: 334, x2: 350, y2: 418, color: '#5B7A90', strokeW: 2, dash: true },
-      { id: SB.uid(), type: 'path', points: [[470, 470, .5], [492, 452, .5], [512, 486, .5], [534, 452, .5], [556, 486, .5], [578, 452, .5], [598, 470, .5]], color: '#F2A33C', strokeW: 4 },
-      { id: SB.uid(), type: 'text', x: 462, y: 508, w: 160, h: 30, rot: 0, text: 'رسم بالقلم', color: '#8A99A6', fontSize: 15 }
-    ];
-    var p2 = SB.newPage('صفحة ٢');
-    state.pages = [p1, p2];
+    state.pages = [SB.newPage('صفحة ١')];
     state.active = 0;
   }
+
+  SB.updateEmptyState = function () {
+    var el = document.getElementById('emptyState');
+    if (!el) return;
+    var empty = SB.curPage().objects.length === 0;
+    el.hidden = !empty;
+  };
 
   /* ---------------- init ---------------- */
   function init() {
@@ -562,6 +591,7 @@
     bindHeader();
     bindKeys();
     SB.setTool('select', true);
+    SB.updateEmptyState();
     renderPages();
     updateZoom();
     if (!loaded) SB.fitToContent();
