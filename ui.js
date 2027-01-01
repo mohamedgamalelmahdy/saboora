@@ -17,8 +17,8 @@
     laser: '<circle cx="12" cy="12" r="2.8"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6.2 6.2l2 2M15.8 15.8l2 2M17.8 6.2l-2 2M8.2 15.8l-2 2"/>'
   };
   var TOOLS = [
-    { id: 'select', label: 'تحديد وتحريك', short: 'تحديد' },
-    { id: 'eraser', label: 'ممحاة (امسح بالسحب)', short: 'ممحاة' },
+    { id: 'select', label: 'تحديد — دوسة تانية على العنصر بتمسحه', short: 'تحديد' },
+    { id: 'eraser', label: 'ممحاة — امسح بالسحب', short: 'ممحاة' },
     { id: 'sticky', label: 'ستيكي نوت', short: 'ستيكي' },
     { id: 'text', label: 'نص', short: 'نص' },
     { id: 'rect', label: 'مستطيل', short: 'مستطيل' },
