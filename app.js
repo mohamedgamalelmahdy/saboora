@@ -67,7 +67,7 @@
 
   function selectPage(i) {
     if (i === state.active) return;
-    closeEditor(true);
+    if (SB.closeEditor) SB.closeEditor(true);
     state.active = i;
     session.sel = null;
     markDirty();
@@ -125,7 +125,7 @@
     state.pages = d.pages;
     state.active = clamp(d.active || 0, 0, state.pages.length - 1);
     session.sel = null;
-    closeEditor(true);
+    if (SB.closeEditor) SB.closeEditor(true);
     markDirty();
     if (SB.onPagesChanged) SB.onPagesChanged();
   }
