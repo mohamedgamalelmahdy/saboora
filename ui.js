@@ -13,7 +13,7 @@
     line: '<path d="M5.5 18.5L18.5 5.5"/>',
     pen: '<path d="M4 20l3.6-1 9.9-9.9a2.1 2.1 0 0 0-3-3L4.6 16z"/><path d="M13.4 5.6l3 3"/>',
     text: '<path d="M5 6.5h14"/><path d="M12 6.5v11"/><path d="M9 17.5h6"/>',
-    eraser: '<path d="M9 20.5h11"/><path d="M4.8 14.9l7.4-7.4a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8l-5.1 5.1H8.2z"/><path d="M9.5 10.2l4.6 4.6"/>',
+    eraser: '<path d="M7 20.5l-4.1-4.1a2 2 0 0 1 0-2.8l9.1-9.1a2 2 0 0 1 2.8 0l5.3 5.3a2 2 0 0 1 0 2.8L12.9 20.5z"/><path d="M20.5 20.5H7"/><path d="M5.2 11.4l8.5 8.5"/>',
     laser: '<circle cx="12" cy="12" r="2.8"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6.2 6.2l2 2M15.8 15.8l2 2M17.8 6.2l-2 2M8.2 15.8l-2 2"/>'
   };
   var TOOLS = [
@@ -50,7 +50,7 @@
     html += '<button type="button" class="tool util danger" id="delBtn" title="حذف العنصر المحدد" aria-label="حذف العنصر المحدد">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10.5 11v5M13.5 11v5"/></svg><span class="lbl">حذف</span></button>';
     html += '<button type="button" class="tool util danger" id="clearBtn" title="مسح كل العناصر في الصفحة" aria-label="مسح الكل">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13"/><path d="M9 7V5h5v2"/><path d="M6.5 7l.8 12h8.4l.8-12"/><path d="M19.5 4.5l1 1M20.5 9h1.5M17.5 4h1.5"/></svg><span class="lbl">مسح الكل</span></button>';
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20l1.6-9h10.8L19 20"/><path d="M8.5 7.5V5h7v2.5"/><path d="M9.5 14.5l5-3M14.5 14.5l-5-3"/></svg><span class="lbl">مسح الكل</span></button>';
     html += '<button type="button" class="tool util fs-btn" id="fsBtn" title="ملء الشاشة" aria-label="ملء الشاشة">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg><span class="lbl">شاشة</span></button>';
     bar.innerHTML = html;
