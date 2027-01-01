@@ -1007,7 +1007,7 @@
 
     if (tool === 'arrow' || tool === 'line') {
       SB.pushHistory();
-      action = { kind: 'line', start: w, obj: { id: SB.uid(), type: tool, x1: w.x, y1: w.y, x2: w.x, y2: w.y, color: '#5B7A90', strokeW: 2, dash: tool === 'arrow' } };
+      action = { kind: 'line', start: w, obj: { id: SB.uid(), type: tool, x1: w.x, y1: w.y, x2: w.x, y2: w.y, color: '#20303D', strokeW: 2.2, dash: false } };
       SB.curPage().objects.push(action.obj);
       var snapA = findAnchor(w.x, w.y, action.obj.id);
       if (snapA) { action.obj.x1 = snapA.x; action.obj.y1 = snapA.y; action.obj.a = { id: snapA.id, k: snapA.k }; }
