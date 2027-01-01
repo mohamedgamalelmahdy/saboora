@@ -343,6 +343,7 @@
     deleteObj: deleteObj,
     duplicateSel: duplicateSel,
     view: view,
+    findAnchor: findAnchor,
     screenToWorld: screenToWorld,
     worldToScreen: worldToScreen,
     zoomAt: zoomAt,
@@ -1184,7 +1185,10 @@
       var tooSmall = (a.kind === 'shape' && (o.w < 8 && o.h < 8)) ||
         (a.kind === 'line' && Math.hypot(o.x2 - o.x1, o.y2 - o.y1) < 8);
       if (a.kind === 'line' && !tooSmall) {
-        if (a.snapB) o.b = { id: a.snapB.id, k: a.snapB.k };
+        var sa2 = findAnchor(o.x1, o.y1, o.id);
+        if (sa2) { o.x1 = sa2.x; o.y1 = sa2.y; o.a = { id: sa2.id, k: sa2.k }; }
+        var sb2 = findAnchor(o.x2, o.y2, o.id);
+        if (sb2) { o.x2 = sb2.x; o.y2 = sb2.y; o.b = { id: sb2.id, k: sb2.k }; }
       }
       if (tooSmall) { SB.deleteObj(o.id); }
       else {
