@@ -538,6 +538,7 @@
   function drawTextObj(c, o) {
     if (session.editing && session.editing.id === o.id) return;
     c.save();
+    c.translate(o.x, o.y);
     c.fillStyle = o.color || '#20303D';
     c.direction = SB.hasAr(o.text) ? 'rtl' : 'ltr';
     c.textAlign = c.direction === 'rtl' ? 'right' : 'left';
