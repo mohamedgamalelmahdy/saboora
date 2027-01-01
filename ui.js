@@ -536,7 +536,7 @@
     var p1 = SB.newPage('درس الفيزياء — الفصل الثالث');
     p1.objects = [
       { id: SB.uid(), type: 'rect', x: 520, y: 92, w: 320, h: 124, rot: 0, color: '#E1E8EE', strokeW: 2, dash: false, fill: '#FFFFFF', radius: 14 },
-      { id: SB.uid(), type: 'text', x: 545, y: 118, w: 270, h: 90, rot: 0, text: 'مقاومات على التوالي\nR\u209C = R\u2081 + R\u2082', color: '#20303D', fontSize: 24 },
+      { id: SB.uid(), type: 'text', x: 545, y: 118, w: 270, h: 90, rot: 0, align: 'center', text: 'مقاومات على التوالي\nR\u209C = R\u2081 + R\u2082', color: '#20303D', fontSize: 24 },
       { id: SB.uid(), type: 'sticky', x: 120, y: 150, w: 250, h: 180, rot: 0, color: 0, text: 'قانون أوم\nV = I × R' },
       { id: SB.uid(), type: 'sticky', x: 560, y: 290, w: 250, h: 170, rot: 0, color: 1, text: 'المقاومة تزيد\nبزيادة الطول' },
       { id: SB.uid(), type: 'sticky', x: 180, y: 420, w: 250, h: 160, rot: 0, color: 2, text: 'التوصيل على التوالي' },
@@ -565,6 +565,7 @@
     renderPages();
     updateZoom();
     if (!loaded) SB.fitToContent();
+    else if (!SB.contentVisible()) SB.fitToContent();
     if (SB.session.lastSaved) SB.onSaved(SB.session.lastSaved);
     SB.render();
     document.fonts && document.fonts.ready && document.fonts.ready.then(function () { SB.markDirty(); });
