@@ -493,6 +493,7 @@
   }
 
   function drawLineObj(c, o) {
+    syncLine(o);
     var sw = o.strokeW || 2;
     c.save();
     c.strokeStyle = o.color || '#0F2A3D';
@@ -578,6 +579,38 @@
     { id: 'diode', label: 'دايود' },
     { id: 'transistor', label: 'ترانزستور' }
   ];
+
+  var ANCHOR_KEYS = ['top', 'right', 'bottom', 'left'];
+  function anchorPt(o, k) {
+    var cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+    var dx = k === 'left' ? -o.w / 2 : k === 'right' ? o.w / 2 : 0;
+    var dy = k === 'top' ? -o.h / 2 : k === 'bottom' ? o.h / 2 : 0;
+    if (o.rot) {
+      var r = o.rot, nx = dx * Math.cos(r) - dy * Math.sin(r), ny = dx * Math.sin(r) + dy * Math.cos(r);
+      dx = nx; dy = ny;
+    }
+    return { x: cx + dx, y: cy + dy };
+  }
+  function findAnchor(wx, wy, excludeId) {
+    var page = SB.curPage(), best = null, bestD = Infinity;
+    var lim = 20 / SB.view().z;
+    (page.objects || []).forEach(function (o) {
+      if (!o || o.id === excludeId) return;
+      if (o.type !== 'symbol' && o.type !== 'rect' && o.type !== 'ellipse') return;
+      ANCHOR_KEYS.forEach(function (k) {
+        var p = anchorPt(o, k);
+        var d = Math.hypot(p.x - wx, p.y - wy);
+        if (d < lim && d < bestD) { bestD = d; best = { x: p.x, y: p.y, id: o.id, k: k }; }
+      });
+    });
+    return best;
+  }
+  function syncLine(o) {
+    var page = SB.curPage(), objs = page.objects || [];
+    function find(id) { for (var i = 0; i < objs.length; i++) if (objs[i].id === id) return objs[i]; return null; }
+    if (o.a) { var oa = find(o.a.id); if (oa) { var pa = anchorPt(oa, o.a.k); o.x1 = pa.x; o.y1 = pa.y; } else { o.a = null; } }
+    if (o.b) { var ob = find(o.b.id); if (ob) { var pb = anchorPt(ob, o.b.k); o.x2 = pb.x; o.y2 = pb.y; } else { o.b = null; } }
+  }
 
   function lead(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
 
@@ -974,6 +1007,8 @@
       SB.pushHistory();
       action = { kind: 'line', start: w, obj: { id: SB.uid(), type: tool, x1: w.x, y1: w.y, x2: w.x, y2: w.y, color: '#5B7A90', strokeW: 2, dash: tool === 'arrow' } };
       SB.curPage().objects.push(action.obj);
+      var snapA = findAnchor(w.x, w.y, action.obj.id);
+      if (snapA) { action.obj.x1 = snapA.x; action.obj.y1 = snapA.y; action.obj.a = { id: snapA.id, k: snapA.k }; }
       SB.markDirty();
       return;
     }
@@ -1078,6 +1113,11 @@
         var len = Math.hypot(w.x - o3.x1, w.y - o3.y1);
         o3.x2 = o3.x1 + Math.cos(a) * len; o3.y2 = o3.y1 + Math.sin(a) * len;
       }
+      if (!e.shiftKey) {
+        var snapB = findAnchor(o3.x2, o3.y2, o3.id);
+        action.snapB = snapB || null;
+        if (snapB) { o3.x2 = snapB.x; o3.y2 = snapB.y; }
+      }
       SB.markDirty(); return;
     }
 
@@ -1143,6 +1183,9 @@
       var o = a.obj;
       var tooSmall = (a.kind === 'shape' && (o.w < 8 && o.h < 8)) ||
         (a.kind === 'line' && Math.hypot(o.x2 - o.x1, o.y2 - o.y1) < 8);
+      if (a.kind === 'line' && !tooSmall) {
+        if (a.snapB) o.b = { id: a.snapB.id, k: a.snapB.k };
+      }
       if (tooSmall) { SB.deleteObj(o.id); }
       else {
         session.sel = o.id;
