@@ -67,7 +67,7 @@ svg{width:20px;height:20px;flex:none}
 .btn svg{width:17px;height:17px}
 
 /* ---------- shell ---------- */
-.shell{flex:1;display:grid;grid-template-columns:64px 1fr 236px;min-height:0;position:relative;direction:ltr}
+.shell{flex:1;display:grid;grid-template-columns:74px 1fr 236px;min-height:0;position:relative;direction:ltr}
 
 /* ---------- toolbar ---------- */
 .toolbar{
@@ -76,11 +76,12 @@ svg{width:20px;height:20px;flex:none}
   padding:10px 0;z-index:20;overflow-y:auto;overflow-x:hidden;
 }
 .tool{
-  position:relative;width:46px;height:44px;border-radius:12px;display:grid;place-items:center;
+  position:relative;width:62px;height:46px;border-radius:11px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;
   color:#4A5C6B;transition:.15s background,.15s color;flex:none;
 }
-.tool svg{width:21px;height:21px}
-.tool .lbl{display:none}
+.tool svg{width:20px;height:20px}
+.tool .lbl{display:block;font-size:9px;font-weight:700;line-height:1.1;opacity:.9}
 .tool.util{color:#54687A}
 .tool.util:hover{background:#F2F5F7;color:var(--navy)}
 .tool.util.danger{color:#C6463C}
@@ -94,7 +95,7 @@ svg{width:20px;height:20px;flex:none}
 .tool-sep{width:26px;height:1px;background:var(--line);margin:4px 0;flex:none}
 .tool-spacer{flex:1}
 .tool-sub{
-  width:46px;height:34px;border-radius:10px;display:grid;place-items:center;color:#65798A;flex:none;
+  width:62px;height:34px;border-radius:10px;display:grid;place-items:center;color:#65798A;flex:none;
 }
 .tool-sub:hover{background:#F2F5F7;color:var(--navy)}
 .tool-sub svg{width:18px;height:18px}
@@ -252,7 +253,7 @@ svg{width:20px;height:20px;flex:none}
 
 /* ---------- tablet ---------- */
 @media (max-width:1080px){
-  .shell{grid-template-columns:60px 1fr 196px}
+  .shell{grid-template-columns:74px 1fr 196px}
   .page-item canvas{height:82px}
 }
 
@@ -282,7 +283,7 @@ svg{width:20px;height:20px;flex:none}
   }
   .tool{width:auto;height:46px;border-radius:9px;flex-direction:column;gap:0}
   .tool svg{width:18px;height:18px}
-  .tool .lbl{display:block;font-size:8.5px;font-weight:700;line-height:1.15;margin-top:1px;opacity:.9}
+  .tool .lbl{font-size:8.5px;line-height:1.15;margin-top:1px}
   .tool.active::before{inset-inline-start:auto;left:50%;transform:translateX(-50%);top:auto;bottom:1px;width:16px;height:3px;border-radius:3px}
   .tool-sep{display:none}
   .tool-spacer{display:none}
