@@ -629,8 +629,8 @@
     '#5B7A90': '#8FADC2', '#7C8B99': '#9DB2C2', '#16405C': '#BFD4E4'
   };
   function ink(col) {
-    if (!SB.settings || SB.settings.theme !== 'dark') return col;
-    return DARK_MAP[col] || DARK_MAP[(col || '').toUpperCase()] || col;
+    /* the board keeps its light "paper" surface in both themes, so object ink stays as drawn */
+    return col;
   }
 
   var STICKERS = [
@@ -980,7 +980,7 @@
     var v = SB.view();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = (SB.settings && SB.settings.theme === 'dark') ? '#E9EFF4' : '#FAFBFC';
+    ctx.fillStyle = '#FAFBFC';
     ctx.fillRect(0, 0, W, H);
     drawDots(ctx);
     ctx.save();
