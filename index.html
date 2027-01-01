@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0F2A3D">
-<title>سبورة الباشمهندس</title>
+<title>سبورة الباشمهندس — v3</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23F2A33C'/%3E%3Cpath d='M18 18h12a6 6 0 0 1 6 6v22a6 6 0 0 0-6-6H18z' fill='%230F2A3D'/%3E%3Cpath d='M46 18H34a6 6 0 0 0-6 6v22a6 6 0 0 1 6-6h12z' fill='%230F2A3D' opacity='.75'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101135307">
+<link rel="stylesheet" href="style.css?v=20270101135330">
 </head>
 <body>
 
@@ -33,14 +33,6 @@
   </div>
 
   <div class="actions">
-    <button class="btn ghost" id="btnSymbols" type="button" title="الرموز الكهربية">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>
-      <span class="btn-label">رموز كهربية</span>
-    </button>
-    <button class="btn ghost" id="btnCalc" type="button" title="آلة حاسبة">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>
-      <span class="btn-label">آلة حاسبة</span>
-    </button>
     <button class="btn primary" id="btnSave" type="button" title="حفظ الآن">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4"/><path d="M8.5 14h7"/></svg>
       <span class="btn-label">حفظ</span>
@@ -56,6 +48,17 @@
     </button>
   </div>
 </header>
+
+<div class="quickbar" role="toolbar" aria-label="الأدوات السريعة">
+  <button class="qbtn" id="btnCalc" type="button" title="آلة حاسبة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>
+    <span>آلة حاسبة</span>
+  </button>
+  <button class="qbtn alt" id="btnSymbols" type="button" title="الرموز الكهربية">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>
+    <span>رموز كهربية</span>
+  </button>
+</div>
 
 <main class="shell">
   <aside class="toolbar" id="toolbar" aria-label="الأدوات"></aside>
@@ -168,7 +171,7 @@
 <div class="toast" id="toast" hidden></div>
 
 <input type="file" id="importFile" accept=".json,application/json" hidden>
-<script src="app.js?v=20270101135307"></script>
-<script src="ui.js?v=20270101135307"></script>
+<script src="app.js?v=20270101135330"></script>
+<script src="ui.js?v=20270101135330"></script>
 </body>
 </html>
