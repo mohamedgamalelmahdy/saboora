@@ -758,6 +758,10 @@
   function buildMenu() {
     var body = document.getElementById('menuBody');
     var groups = [
+      { sec: 'الأدوات السريعة', items: [
+        { label: 'آلة حاسبة علمية', ic: 'calc', fn: toggleCalc },
+        { label: 'الرموز الكهربية', ic: 'bolt', fn: toggleSymbols }
+      ] },
       { sec: 'السبورة', items: [
         { label: 'جديد — سبورة فاضية', ic: 'plus', fn: newBoard },
         { label: 'فتح / استيراد JSON', ic: 'open', fn: function () { document.getElementById('importFile').click(); } },
@@ -777,10 +781,6 @@
         { label: 'إعادة الضبط 100%', ic: 'fit', fn: function () { var s = SB.canvasSize(), v = SB.view(); var c = SB.screenToWorld(s.w / 2, s.h / 2); v.z = 1; v.x = s.w / 2 - c.x; v.y = s.h / 2 - c.y; SB.markDirty(); updateZoom(); } },
         { label: 'ملاءمة المحتوى', ic: 'fit', fn: function () { SB.fitToContent(); } }
       ] },
-      { sec: 'أدوات', items: [
-        { label: 'آلة حاسبة علمية', ic: 'calc', fn: toggleCalc },
-        { label: 'الرموز الكهربية', ic: 'bolt', fn: toggleSymbols }
-      ] },
       { sec: 'إعدادات', items: [
         { label: 'شبكة النقط', ic: 'grid', toggle: function () { return SB.settings.grid; }, fn: toggleGrid },
         { label: 'مسح بيانات السبورة من المتصفح', ic: 'reset', fn: resetAll, danger: true }
@@ -798,6 +798,7 @@
           '</button>';
       });
     });
+    html += '<div class="menu-foot">سبورة الباشمهندس — الإصدار v3</div>';
     body.innerHTML = html;
 
     body.querySelectorAll('.menu-item').forEach(function (b) {
