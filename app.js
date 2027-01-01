@@ -1,5 +1,6 @@
 /* سبورة الباشمهندس — core: state, storage, history, geometry */
 (function () {
+  window.__build = 'b4';
   'use strict';
 
   var NOTE_COLORS = [
@@ -1009,7 +1010,6 @@
       action = { kind: 'line', start: w, obj: { id: SB.uid(), type: tool, x1: w.x, y1: w.y, x2: w.x, y2: w.y, color: '#5B7A90', strokeW: 2, dash: tool === 'arrow' } };
       SB.curPage().objects.push(action.obj);
       var snapA = findAnchor(w.x, w.y, action.obj.id);
-      window.__snapDbg = { w: [Math.round(w.x), Math.round(w.y)], sa: snapA, objs: SB.curPage().objects.length };
       if (snapA) { action.obj.x1 = snapA.x; action.obj.y1 = snapA.y; action.obj.a = { id: snapA.id, k: snapA.k }; }
       SB.markDirty();
       return;
