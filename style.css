@@ -80,6 +80,11 @@ svg{width:20px;height:20px;flex:none}
   color:#4A5C6B;transition:.15s background,.15s color;flex:none;
 }
 .tool svg{width:21px;height:21px}
+.tool .lbl{display:none}
+.tool.util{color:#54687A}
+.tool.util:hover{background:#F2F5F7;color:var(--navy)}
+.tool.util.danger{color:#C6463C}
+.tool.util.danger:hover{background:#FDEDEB;color:#B03A31}
 .tool:hover{background:#F2F5F7}
 .tool.active{background:var(--amber-soft);color:var(--amber-dark)}
 .tool.active::before{
@@ -130,6 +135,17 @@ svg{width:20px;height:20px;flex:none}
   border:1px solid var(--line);pointer-events:none;transition:opacity .4s;white-space:nowrap;z-index:11;
 }
 .hint.hide{opacity:0}
+
+/* ---------- empty state ---------- */
+.empty-state{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  color:#9AA9B5;pointer-events:none;z-index:4;direction:rtl;
+}
+.empty-state[hidden]{display:none}
+.empty-state svg{width:46px;height:46px;opacity:.55;margin-bottom:2px}
+.empty-state strong{font-size:15px;font-weight:800;color:#7F8F9C}
+.empty-state span{font-size:12.5px}
 
 /* ---------- symbol bar ---------- */
 .symbar{
@@ -260,17 +276,17 @@ svg{width:20px;height:20px;flex:none}
 
   .shell{grid-template-columns:1fr;grid-template-rows:1fr auto}
   .toolbar{
-    grid-row:2;flex-direction:row;border-inline-end:0;border-top:1px solid var(--line);
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px;overflow-x:auto;overflow-y:hidden;
-    justify-content:flex-start;
+    grid-row:2;display:grid;grid-template-columns:repeat(7,1fr);align-items:stretch;
+    border-inline-end:0;border-top:1px solid var(--line);
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:2px;overflow:visible;
   }
-  .tool{width:38px;height:40px;border-radius:10px}
-  .tool svg{width:19px;height:19px}
-  .toolbar{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-  .tool.active::before{inset-inline-start:auto;left:50%;transform:translateX(-50%);top:auto;bottom:-6px;width:18px;height:3px;border-radius:3px}
-  .tool-sep{width:1px;height:26px;margin:0 3px;align-self:center}
+  .tool{width:auto;height:46px;border-radius:9px;flex-direction:column;gap:0}
+  .tool svg{width:18px;height:18px}
+  .tool .lbl{display:block;font-size:8.5px;font-weight:700;line-height:1.15;margin-top:1px;opacity:.9}
+  .tool.active::before{inset-inline-start:auto;left:50%;transform:translateX(-50%);top:auto;bottom:1px;width:16px;height:3px;border-radius:3px}
+  .tool-sep{display:none}
   .tool-spacer{display:none}
-  .toolbar .tool-sub{display:none}
+  .fs-btn{display:none}
 
   .stage{grid-row:1}
 
