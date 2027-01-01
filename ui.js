@@ -492,27 +492,383 @@
     if (t === 'sticky' || t === 'text') SB.setTool('select', true);
   };
 
+  /* ---------------- calculator ---------------- */
+  var calc = { expr: '', ans: 0, mem: 0, deg: true, done: false };
+
+  var CALC_KEYS = [
+    [{ t: 'DEG', a: 'mode', cls: 'fn' }, { t: 'AC', a: 'ac', cls: 'ac' }, { t: '⌫', a: 'back', cls: 'fn' }, { t: '%', a: '%', cls: 'op' }, { t: '÷', a: '÷', cls: 'op' }],
+    [{ t: '(', a: '(' }, { t: ')', a: ')' }, { t: 'x²', a: '²', cls: 'fn' }, { t: 'xʸ', a: '^', cls: 'fn' }, { t: '×', a: '×', cls: 'op' }],
+    [{ t: 'sin', a: 'sin(', cls: 'fn' }, { t: 'cos', a: 'cos(', cls: 'fn' }, { t: 'tan', a: 'tan(', cls: 'fn' }, { t: '√', a: '√(', cls: 'fn' }, { t: '−', a: '−', cls: 'op' }],
+    [{ t: 'log', a: 'log(', cls: 'fn' }, { t: 'ln', a: 'ln(', cls: 'fn' }, { t: 'π', a: 'π', cls: 'fn' }, { t: 'e', a: 'e', cls: 'fn' }, { t: '+', a: '+', cls: 'op' }],
+    [{ t: '7', a: '7' }, { t: '8', a: '8' }, { t: '9', a: '9' }, { t: 'Ans', a: 'Ans', cls: 'fn' }, { t: '=', a: '=', cls: 'eq' }],
+    [{ t: '4', a: '4' }, { t: '5', a: '5' }, { t: '6', a: '6' }, { t: 'M+', a: 'm+', cls: 'fn' }, { t: 'MR', a: 'mr', cls: 'fn' }],
+    [{ t: '1', a: '1' }, { t: '2', a: '2' }, { t: '3', a: '3' }, { t: 'M−', a: 'm-', cls: 'fn' }, { t: 'MC', a: 'mc', cls: 'fn' }],
+    [{ t: '0', a: '0', cls: 'wide' }, { t: '.', a: '.' }, { t: '±', a: 'neg', cls: 'fn' }]
+  ];
+
+  function buildCalc() {
+    var pad = document.getElementById('calcPad');
+    var html = '';
+    CALC_KEYS.forEach(function (row) {
+      row.forEach(function (k) {
+        html += '<button type="button" data-k="' + k.a + '" class="' + (k.cls || '') + '">' + k.t + '</button>';
+      });
+    });
+    pad.innerHTML = html;
+    pad.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () { calcKey(b.dataset.k); });
+    });
+    document.getElementById('calcClose').addEventListener('click', function () { hideCalc(); });
+    var drag = document.getElementById('calcDrag');
+    var dragState = null;
+    drag.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      var panel = document.getElementById('calc');
+      var r = panel.getBoundingClientRect();
+      dragState = { dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width };
+      panel.style.left = r.left + 'px';
+      panel.style.top = r.top + 'px';
+      panel.style.bottom = 'auto';
+      panel.style.transform = 'none';
+      drag.setPointerCapture(e.pointerId);
+    });
+    drag.addEventListener('pointermove', function (e) {
+      if (!dragState) return;
+      var panel = document.getElementById('calc');
+      var host = document.querySelector('.stage').getBoundingClientRect();
+      var x = SB.clamp(e.clientX - dragState.dx - host.left, 4, host.width - dragState.w - 4);
+      var y = SB.clamp(e.clientY - dragState.dy - host.top, 4, host.height - 80);
+      panel.style.left = x + 'px';
+      panel.style.top = y + 'px';
+    });
+    drag.addEventListener('pointerup', function () { dragState = null; });
+    updateCalcScreen();
+  }
+
+  function showCalc() { document.getElementById('calc').hidden = false; }
+  function hideCalc() { document.getElementById('calc').hidden = true; }
+  function toggleCalc() {
+    var el = document.getElementById('calc');
+    el.hidden = !el.hidden;
+    if (!el.hidden) { hideMenu(); closeSymbols(); }
+  }
+
+  function calcPretty(s) {
+    return s.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+  }
+
+  function evalExpr(src, ans, deg) {
+    var s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/√/g, 'sqrt');
+    var pos = 0;
+    function ws() { while (pos < s.length && s[pos] === ' ') pos++; }
+    function peek() { ws(); return s[pos]; }
+    function eat(ch) { ws(); if (s[pos] === ch) { pos++; return true; } return false; }
+    function num() {
+      ws();
+      var m = /^\d*\.?\d+/.exec(s.slice(pos));
+      if (m) { pos += m[0].length; return parseFloat(m[0]); }
+      if (s.startsWith('sqrt(', pos)) { pos += 5; var v0 = expr(); eat(')'); return Math.sqrt(v0); }
+      var fm = /^(sin|cos|tan|log|ln)\(/.exec(s.slice(pos));
+      if (fm) {
+        pos += fm[0].length;
+        var v = expr(); eat(')');
+        var x = v;
+        if (fm[1] === 'sin') return Math.sin(deg ? x * Math.PI / 180 : x);
+        if (fm[1] === 'cos') return Math.cos(deg ? x * Math.PI / 180 : x);
+        if (fm[1] === 'tan') return Math.tan(deg ? x * Math.PI / 180 : x);
+        if (fm[1] === 'log') return Math.log10(x);
+        return Math.log(x);
+      }
+      if (s.startsWith('Ans', pos)) { pos += 3; return ans; }
+      if (s[pos] === 'π') { pos++; return Math.PI; }
+      if (s[pos] === 'e' && !/[a-zA-Z]/.test(s[pos + 1] || '')) { pos++; return Math.E; }
+      if (eat('(')) { var v1 = expr(); eat(')'); return v1; }
+      throw new Error('bad');
+    }
+    function postfix() {
+      var v = num();
+      for (;;) {
+        ws();
+        if (s[pos] === '²') { pos++; v = v * v; }
+        else if (s[pos] === '%') { pos++; v = v / 100; }
+        else break;
+      }
+      return v;
+    }
+    function power() {
+      var base = postfix();
+      ws();
+      if (s[pos] === '^') { pos++; return Math.pow(base, power()); }
+      return base;
+    }
+    function unary() {
+      ws();
+      if (s[pos] === '-') { pos++; return -unary(); }
+      if (s[pos] === '+') { pos++; return unary(); }
+      return power();
+    }
+    function term() {
+      var v = unary();
+      for (;;) {
+        ws();
+        var ch = s[pos];
+        if (ch === '*') { pos++; v = v * unary(); }
+        else if (ch === '/') { pos++; v = v / unary(); }
+        else break;
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      for (;;) {
+        ws();
+        var ch = s[pos];
+        if (ch === '+') { pos++; v = v + term(); }
+        else if (ch === '-') { pos++; v = v - term(); }
+        else break;
+      }
+      return v;
+    }
+    var out = expr();
+    ws();
+    if (pos < s.length) throw new Error('trailing');
+    if (!isFinite(out)) throw new Error('inf');
+    return out;
+  }
+
+  function fmtNum(n) {
+    if (!isFinite(n)) return 'خطأ';
+    var r = Math.round(n * 1e10) / 1e10;
+    var s = String(r);
+    if (s.length > 14) s = r.toPrecision(10).replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  function updateCalcScreen() {
+    var e = document.getElementById('calcExpr');
+    var r = document.getElementById('calcRes');
+    var mem = document.getElementById('calcMem');
+    var mode = document.getElementById('calcMode');
+    if (!e) return;
+    e.textContent = calc.expr || '0';
+    if (calc.expr) {
+      try { r.textContent = '= ' + fmtNum(evalExpr(calc.expr, calc.ans, calc.deg)); }
+      catch (err) { r.innerHTML = '&nbsp;'; }
+    } else { r.innerHTML = '&nbsp;'; }
+    mem.hidden = !calc.mem;
+    mode.textContent = calc.deg ? 'DEG' : 'RAD';
+  }
+
+  function calcKey(k) {
+    if (k === 'ac') { calc.expr = ''; calc.done = false; }
+    else if (k === 'back') { calc.expr = calc.expr.slice(0, -1); }
+    else if (k === 'mode') { calc.deg = !calc.deg; }
+    else if (k === '=') {
+      try {
+        var v = evalExpr(calc.expr, calc.ans, calc.deg);
+        calc.ans = v;
+        calc.expr = fmtNum(v);
+        calc.done = true;
+      } catch (e) { calc.expr = ''; document.getElementById('calcRes').textContent = 'خطأ في المعادلة'; }
+    }
+    else if (k === 'm+') { try { calc.mem += evalExpr(calc.expr, calc.ans, calc.deg); } catch (e) {} }
+    else if (k === 'm-') { try { calc.mem -= evalExpr(calc.expr, calc.ans, calc.deg); } catch (e) {} }
+    else if (k === 'mr') { calc.expr += fmtNum(calc.mem); }
+    else if (k === 'mc') { calc.mem = 0; }
+    else if (k === 'neg') {
+      try { var nv = evalExpr(calc.expr, calc.ans, calc.deg); calc.expr = fmtNum(-nv); } catch (e) {}
+    }
+    else {
+      if (calc.done && /[0-9.]/.test(k)) calc.expr = '';
+      calc.done = false;
+      calc.expr += k;
+    }
+    updateCalcScreen();
+  }
+
+  /* ---------------- electrical symbols panel ---------------- */
+  function buildSymbols() {
+    var grid = document.getElementById('symbolsGrid');
+    var html = '';
+    SB.symbols.forEach(function (s) {
+      html += '<button type="button" class="sym-btn" data-sym="' + s.id + '"><canvas width="180" height="110"></canvas><span>' + s.label + '</span></button>';
+    });
+    grid.innerHTML = html;
+    grid.querySelectorAll('.sym-btn').forEach(function (btn) {
+      var cv = btn.querySelector('canvas');
+      var c = cv.getContext('2d');
+      c.clearRect(0, 0, cv.width, cv.height);
+      SB.drawSymbolInto(c, btn.dataset.sym, cv.width, cv.height, '#20303D', 5);
+      btn.addEventListener('click', function () {
+        addSymbol(btn.dataset.sym);
+        if (window.innerWidth <= 820) closeSymbols();
+      });
+    });
+    document.getElementById('symbolsClose').addEventListener('click', closeSymbols);
+  }
+
+  function addSymbol(id) {
+    var s = SB.canvasSize();
+    var w = s.w / SB.view().z, h = s.h / SB.view().z;
+    var c = SB.screenToWorld(s.w / 2, s.h / 2);
+    SB.pushHistory();
+    var o = { id: SB.uid(), type: 'symbol', sym: id, x: c.x - 90, y: c.y - 55, w: 180, h: 110, rot: 0, color: '#0F2A3D', strokeW: 2.4 };
+    SB.curPage().objects.push(o);
+    SB.session.sel = o.id;
+    SB.setTool('select', true);
+    SB.onSelection(o);
+    SB.markDirty(); SB.scheduleSave();
+    toast('اتحط على السبورة — حرّكه أو كبّره');
+  }
+
+  function showSymbols() {
+    document.getElementById('symbolsPanel').hidden = false;
+    hideCalc(); hideMenu();
+  }
+  function closeSymbols() { document.getElementById('symbolsPanel').hidden = true; }
+  function toggleSymbols() {
+    var el = document.getElementById('symbolsPanel');
+    if (el.hidden) showSymbols(); else closeSymbols();
+  }
+
+  /* ---------------- tasks menu ---------------- */
+  var ICONS_UI = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    open: '<path d="M4 7h6l2 2h8v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
+    save: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4"/>',
+    image: '<path d="M12 3v10"/><path d="M8 9.5L12 13.5l4-4"/><path d="M4 19h16"/>',
+    json: '<path d="M9 4h6l3 3v13H6V4z"/><path d="M9 12h6M9 16h4"/>',
+    share: '<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 13.4l7.2 4M15.6 6.6l-7.2 4"/>',
+    pages: '<rect x="4" y="4" width="11" height="16" rx="2"/><path d="M18 7v13"/>',
+    addpage: '<rect x="4" y="4" width="10" height="16" rx="2"/><path d="M18 9v8M14 13h8"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/>',
+    zoomIn: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/><path d="M11 8.5v5M8.5 11h5"/>',
+    zoomOut: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/><path d="M8.5 11h5"/>',
+    fit: '<path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/>',
+    bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+    grid: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/>',
+    reset: '<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 19v-5h5"/>'
+  };
+
+  function menuIcon(k) {
+    return '<span class="mi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (ICONS_UI[k] || '') + '</svg></span>';
+  }
+
+  function buildMenu() {
+    var body = document.getElementById('menuBody');
+    var groups = [
+      { sec: 'السبورة', items: [
+        { label: 'جديد — سبورة فاضية', ic: 'plus', fn: newBoard },
+        { label: 'فتح / استيراد JSON', ic: 'open', fn: function () { document.getElementById('importFile').click(); } },
+        { label: 'حفظ', ic: 'save', kbd: 'Ctrl+S', fn: function () { SB.closeEditor(true); if (SB.saveNow()) toast('تم الحفظ'); } },
+        { label: 'تصدير صورة PNG', ic: 'image', fn: exportPNG },
+        { label: 'نسخة احتياطية JSON', ic: 'json', fn: exportJSON },
+        { label: 'مشاركة اللينك', ic: 'share', fn: shareLink }
+      ] },
+      { sec: 'الصفحات', items: [
+        { label: 'عرض الصفحات', ic: 'pages', fn: openPages },
+        { label: 'إضافة صفحة', ic: 'addpage', fn: function () { SB.addPage(); renderPages(); updateZoom(); toast('صفحة جديدة'); } },
+        { label: 'مسح كل العناصر في الصفحة', ic: 'trash', fn: clearPage, danger: true }
+      ] },
+      { sec: 'عرض وزوم', items: [
+        { label: 'تكبير', ic: 'zoomIn', fn: function () { var s = SB.canvasSize(); SB.zoomAt(s.w / 2, s.h / 2, 1.25); } },
+        { label: 'تصغير', ic: 'zoomOut', fn: function () { var s = SB.canvasSize(); SB.zoomAt(s.w / 2, s.h / 2, 0.8); } },
+        { label: 'إعادة الضبط 100%', ic: 'fit', fn: function () { var s = SB.canvasSize(), v = SB.view(); var c = SB.screenToWorld(s.w / 2, s.h / 2); v.z = 1; v.x = s.w / 2 - c.x; v.y = s.h / 2 - c.y; SB.markDirty(); updateZoom(); } },
+        { label: 'ملاءمة المحتوى', ic: 'fit', fn: function () { SB.fitToContent(); } }
+      ] },
+      { sec: 'أدوات', items: [
+        { label: 'آلة حاسبة علمية', ic: 'calc', fn: toggleCalc },
+        { label: 'الرموز الكهربية', ic: 'bolt', fn: toggleSymbols }
+      ] },
+      { sec: 'إعدادات', items: [
+        { label: 'شبكة النقط', ic: 'grid', toggle: function () { return SB.settings.grid; }, fn: toggleGrid },
+        { label: 'مسح بيانات السبورة من المتصفح', ic: 'reset', fn: resetAll, danger: true }
+      ] }
+    ];
+
+    var html = '';
+    groups.forEach(function (g) {
+      html += '<div class="menu-sec">' + g.sec + '</div>';
+      g.items.forEach(function (it, i) {
+        html += '<button type="button" class="menu-item' + (it.toggle && it.toggle() ? ' on' : '') + (it.danger ? ' danger' : '') + '" data-g="' + g.sec + '" data-i="' + i + '">' +
+          menuIcon(it.ic) + '<span>' + it.label + '</span>' +
+          (it.kbd ? '<span class="mi-kbd">' + it.kbd + '</span>' : '') +
+          (it.toggle ? '<span class="mi-kbd">' + (it.toggle() ? 'مفتوحة' : 'مقفولة') + '</span>' : '') +
+          '</button>';
+      });
+    });
+    body.innerHTML = html;
+
+    body.querySelectorAll('.menu-item').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = groups.find(function (x) { return x.sec === b.dataset.g; });
+        var it = g.items[+b.dataset.i];
+        hideMenu();
+        it.fn();
+      });
+    });
+    document.getElementById('menuClose').addEventListener('click', hideMenu);
+  }
+
+  function openMenuPanel() { buildMenu(); document.getElementById('menuPanel').hidden = false; hideCalc(); closeSymbols(); }
+  function hideMenu() { document.getElementById('menuPanel').hidden = true; }
+  function toggleMenu() {
+    var el = document.getElementById('menuPanel');
+    if (el.hidden) openMenuPanel(); else hideMenu();
+  }
+
+  function newBoard() {
+    SB.openModal({
+      title: 'سبورة جديدة', text: 'هتمسح كل الصفحات وتبدأ من صفحة فاضية. متأكد؟', input: false, okText: 'ابدأ',
+      onOk: function () {
+        SB.pushHistory();
+        SB.state.pages = [SB.newPage('صفحة ١')];
+        SB.state.active = 0;
+        SB.session.sel = null;
+        SB.fitToContent(); SB.markDirty(); SB.saveNow(); renderPages(); updateZoom();
+        toast('سبورة جديدة');
+      }
+    });
+  }
+
+  function resetAll() {
+    SB.openModal({
+      title: 'مسح بيانات السبورة', text: 'هيمسح كل اللي محفوظ في المتصفح (كل الصفحات). متأكد؟', input: false, okText: 'امسح',
+      onOk: function () { localStorage.clear(); location.reload(); }
+    });
+  }
+
+  function toggleGrid() {
+    SB.settings.grid = !SB.settings.grid;
+    try { localStorage.setItem('saboora.settings', JSON.stringify(SB.settings)); } catch (e) {}
+    SB.markDirty();
+  }
+
+  function openPages() {
+    if (window.innerWidth <= 820) {
+      document.getElementById('pagesPanel').classList.add('open');
+      document.getElementById('backdrop').hidden = false;
+    } else {
+      toast('الصفحات على يمين الشاشة');
+    }
+  }
+
+  function shareLink() {
+    var url = location.href.split('?')[0];
+    if (navigator.share) { navigator.share({ title: 'سبورة الباشمهندس', url: url }).catch(function () {}); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('تم نسخ لينك السبورة'); }, function () { toast(url); });
+    } else { toast(url); }
+  }
+
   function bindHeader() {
     document.getElementById('btnSave').addEventListener('click', function () {
       SB.closeEditor(true);
       if (SB.saveNow()) toast('تم الحفظ');
     });
-    document.getElementById('btnShare').addEventListener('click', function () {
-      var url = location.href;
-      if (navigator.share) {
-        navigator.share({ title: 'سبورة الباشمهندس', url: url }).catch(function () {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { toast('تم نسخ لينك السبورة'); }, function () { toast(url); });
-      } else { toast(url); }
-    });
-    document.getElementById('btnExport').addEventListener('click', function (e) {
-      var b = e.currentTarget;
-      showMenu(b, [
-        { label: 'صورة PNG للصفحة', onClick: exportPNG },
-        { label: 'نسخة احتياطية JSON', onClick: exportJSON },
-        { label: 'استيراد JSON', onClick: function () { document.getElementById('importFile').click(); } }
-      ]);
-    });
+    document.getElementById('btnCalc').addEventListener('click', toggleCalc);
+    document.getElementById('btnMenu').addEventListener('click', toggleMenu);
     document.getElementById('importFile').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
       e.target.value = '';
@@ -581,11 +937,19 @@
 
   /* ---------------- init ---------------- */
   function init() {
+    SB.settings = { grid: true };
+    try {
+      var st = JSON.parse(localStorage.getItem('saboora.settings') || 'null');
+      if (st && typeof st.grid === 'boolean') SB.settings.grid = st.grid;
+    } catch (e) {}
     var loaded = SB.load();
     if (!loaded) { seed(); SB.saveNow(); }
     SB.initCanvas();
     SB.initInteraction();
     buildToolbar();
+    buildCalc();
+    buildSymbols();
+    buildMenu();
     bindZoom();
     bindSymbols();
     bindHeader();
