@@ -562,15 +562,138 @@
     c.restore();
   }
 
+
+  /* ---------------- electrical symbols ---------------- */
+  var SYMBOLS = [
+    { id: 'resistor', label: 'مقاومة' },
+    { id: 'capacitor', label: 'مكثف' },
+    { id: 'inductor', label: 'ملف' },
+    { id: 'battery', label: 'بطارية' },
+    { id: 'ac', label: 'مصدر متردد' },
+    { id: 'switch', label: 'مفتاح' },
+    { id: 'lamp', label: 'لمبة' },
+    { id: 'ammeter', label: 'أميتر' },
+    { id: 'voltmeter', label: 'فولتميتر' },
+    { id: 'ground', label: 'أرضي' },
+    { id: 'diode', label: 'دايود' },
+    { id: 'transistor', label: 'ترانزستور' }
+  ];
+
+  function lead(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+
+  function drawSymbolInto(c, id, w, h, color, lw) {
+    var y = h / 2;
+    c.save();
+    c.strokeStyle = color; c.fillStyle = color;
+    c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+    var r = Math.min(w, h) * 0.32;
+
+    if (id === 'resistor') {
+      lead(c, 0, y, w * 0.18, y);
+      var x0 = w * 0.18, x1 = w * 0.82, n = 6, step = (x1 - x0) / n, amp = h * 0.26;
+      c.beginPath(); c.moveTo(x0, y);
+      for (var i = 0; i < n; i++) {
+        c.lineTo(x0 + step * (i + 0.5), y + (i % 2 === 0 ? -amp : amp));
+      }
+      c.lineTo(x1, y); c.stroke();
+      lead(c, x1, y, w, y);
+    } else if (id === 'capacitor') {
+      lead(c, 0, y, w * 0.42, y);
+      lead(c, w * 0.42, h * 0.2, w * 0.42, h * 0.8);
+      lead(c, w * 0.58, h * 0.2, w * 0.58, h * 0.8);
+      lead(c, w * 0.58, y, w, y);
+    } else if (id === 'inductor') {
+      lead(c, 0, y, w * 0.2, y);
+      var bx = w * 0.2, bw = w * 0.6 / 4;
+      for (var k = 0; k < 4; k++) {
+        c.beginPath();
+        c.arc(bx + bw * (k + 0.5), y, bw / 2, Math.PI, 0, false);
+        c.stroke();
+      }
+      lead(c, w * 0.8, y, w, y);
+    } else if (id === 'battery') {
+      lead(c, 0, y, w * 0.34, y);
+      var xs = [0.34, 0.46, 0.56, 0.68], longs = [true, false, true, false];
+      xs.forEach(function (fx, idx) {
+        var half = longs[idx] ? h * 0.26 : h * 0.14;
+        lead(c, w * fx, y - half, w * fx, y + half);
+      });
+      lead(c, w * 0.68, y, w, y);
+    } else if (id === 'ac') {
+      lead(c, 0, y, w / 2 - r, y);
+      lead(c, w / 2 + r, y, w, y);
+      c.beginPath(); c.arc(w / 2, y, r, 0, 6.2832); c.stroke();
+      c.beginPath();
+      var n2 = 22;
+      for (var t = 0; t <= n2; t++) {
+        var px = w / 2 - r * 0.55 + (1.1 * r) * (t / n2);
+        var py = y - Math.sin((t / n2) * Math.PI * 2) * r * 0.42;
+        if (t === 0) c.moveTo(px, py); else c.lineTo(px, py);
+      }
+      c.stroke();
+    } else if (id === 'switch') {
+      lead(c, 0, y, w * 0.3, y);
+      lead(c, w * 0.7, y, w, y);
+      c.beginPath(); c.arc(w * 0.3, y, lw * 1.4, 0, 6.2832); c.fill();
+      c.beginPath(); c.arc(w * 0.7, y, lw * 1.4, 0, 6.2832); c.fill();
+      lead(c, w * 0.3, y, w * 0.72, y - h * 0.28);
+    } else if (id === 'lamp') {
+      lead(c, 0, y, w / 2 - r, y);
+      lead(c, w / 2 + r, y, w, y);
+      c.beginPath(); c.arc(w / 2, y, r, 0, 6.2832); c.stroke();
+      var d = r * 0.7;
+      lead(c, w / 2 - d, y - d, w / 2 + d, y + d);
+      lead(c, w / 2 + d, y - d, w / 2 - d, y + d);
+    } else if (id === 'ammeter' || id === 'voltmeter') {
+      lead(c, 0, y, w / 2 - r, y);
+      lead(c, w / 2 + r, y, w, y);
+      c.beginPath(); c.arc(w / 2, y, r, 0, 6.2832); c.stroke();
+      c.font = '700 ' + Math.round(r * 1.1) + 'px Cairo, system-ui, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(id === 'ammeter' ? 'A' : 'V', w / 2, y + 1);
+    } else if (id === 'ground') {
+      lead(c, w / 2, 0, w / 2, h * 0.42);
+      lead(c, w * 0.2, h * 0.42, w * 0.8, h * 0.42);
+      lead(c, w * 0.3, h * 0.62, w * 0.7, h * 0.62);
+      lead(c, w * 0.41, h * 0.82, w * 0.59, h * 0.82);
+    } else if (id === 'diode') {
+      lead(c, 0, y, w * 0.3, y);
+      lead(c, w * 0.64, y, w, y);
+      c.beginPath();
+      c.moveTo(w * 0.3, y - h * 0.28); c.lineTo(w * 0.3, y + h * 0.28); c.lineTo(w * 0.64, y);
+      c.closePath(); c.fill();
+      lead(c, w * 0.64, y - h * 0.28, w * 0.64, y + h * 0.28);
+    } else if (id === 'transistor') {
+      c.beginPath(); c.arc(w / 2, y, r * 1.15, 0, 6.2832); c.stroke();
+      lead(c, 0, y, w * 0.42, y);
+      lead(c, w * 0.42, y - h * 0.24, w * 0.42, y + h * 0.24);
+      lead(c, w * 0.42, y - h * 0.12, w * 0.78, y - h * 0.3);
+      lead(c, w * 0.78, y - h * 0.3, w * 0.92, y - h * 0.3);
+      lead(c, w * 0.42, y + h * 0.12, w * 0.78, y + h * 0.3);
+      lead(c, w * 0.78, y + h * 0.3, w * 0.92, y + h * 0.3);
+      c.save();
+      c.translate(w * 0.6, y + h * 0.21);
+      c.rotate(Math.atan2(h * 0.18, w * 0.36));
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(-lw * 3.4, -lw * 2.1); c.lineTo(-lw * 3.4, lw * 2.1);
+      c.closePath(); c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+
   function drawObject(c, o, objs) {
     if (o.type === 'sticky') drawSticky(c, o, objs);
     else if (o.type === 'rect' || o.type === 'ellipse') drawShape(c, o);
     else if (o.type === 'line' || o.type === 'arrow') drawLineObj(c, o);
     else if (o.type === 'path') drawPath(c, o);
     else if (o.type === 'text') drawTextObj(c, o);
+    else if (o.type === 'symbol') {
+      withRot(c, o, function () { drawSymbolInto(c, o.sym, o.w, o.h, o.color || '#0F2A3D', o.strokeW || 2.4); });
+    }
   }
 
   function drawDots(c) {
+    if (SB.settings && SB.settings.grid === false) return;
     var v = SB.view();
     var step = 26 * v.z;
     if (step < 9) return;
@@ -714,6 +837,8 @@
   }
 
   SB.initCanvas = initCanvas;
+  SB.symbols = SYMBOLS;
+  SB.drawSymbolInto = drawSymbolInto;
   SB.render = render;
   SB.paintScene = paintScene;
   SB.paintFitted = paintFitted;
