@@ -612,7 +612,7 @@
     if (o.b) { var ob = find(o.b.id); if (ob) { var pb = anchorPt(ob, o.b.k); o.x2 = pb.x; o.y2 = pb.y; } else { o.b = null; } }
   }
 
-  window.__dbgFa = typeof findAnchor;
+  SB.findAnchor = function (a, b, c2) { return findAnchor(a, b, c2); };
   function lead(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
 
   function drawSymbolInto(c, id, w, h, color, lw) {
