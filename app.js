@@ -298,6 +298,15 @@
     if (SB.onZoom) SB.onZoom();
   }
 
+  function contentVisible() {
+    var b = contentBounds();
+    if (!b) return true;
+    var v = view(), s = SB.canvasSize ? SB.canvasSize() : { w: 800, h: 600 };
+    var x1 = b.x * v.z + v.x, y1 = b.y * v.z + v.y;
+    var x2 = (b.x + b.w) * v.z + v.x, y2 = (b.y + b.h) * v.z + v.y;
+    return x2 > 40 && x1 < s.w - 40 && y2 > 40 && y1 < s.h - 40;
+  }
+
   function markDirty() { session.dirty = true; }
 
   var SB = window.SB = {
@@ -339,6 +348,7 @@
     zoomAt: zoomAt,
     contentBounds: contentBounds,
     fitToContent: fitToContent,
+    contentVisible: contentVisible,
     markDirty: markDirty
   };
 })();
@@ -541,13 +551,13 @@
     c.translate(o.x, o.y);
     c.fillStyle = o.color || '#20303D';
     c.direction = SB.hasAr(o.text) ? 'rtl' : 'ltr';
-    c.textAlign = c.direction === 'rtl' ? 'right' : 'left';
+    c.textAlign = o.align === 'center' ? 'center' : (c.direction === 'rtl' ? 'right' : 'left');
     c.textBaseline = 'top';
     var fs = o.fontSize || 22;
     c.font = '600 ' + fs + 'px Cairo, system-ui, sans-serif';
     var lines = wrap(c, o.text, o.w || 400);
     var lh = fs * 1.42;
-    var x = c.direction === 'rtl' ? o.w : 0;
+    var x = o.align === 'center' ? o.w / 2 : (c.direction === 'rtl' ? o.w : 0);
     lines.forEach(function (ln, i) { c.fillText(ln, x, i * lh); });
     c.restore();
   }
@@ -1079,7 +1089,7 @@
     editor.style.fontSize = Math.max(11, fs) + 'px';
     editor.style.lineHeight = '1.4';
     editor.style.fontWeight = isNote || isShape ? '700' : '600';
-    editor.style.textAlign = (isNote || isShape) ? 'center' : (SB.hasAr(o.text) ? 'right' : 'left');
+    editor.style.textAlign = (isNote || isShape || o.align === 'center') ? 'center' : (SB.hasAr(o.text) ? 'right' : 'left');
     editor.style.color = isNote ? '#233241' : (o.color || '#20303D');
     editor.style.background = isNote ? 'transparent' : 'rgba(255,255,255,.72)';
     editor.style.direction = SB.hasAr(o.text) ? 'rtl' : 'ltr';
