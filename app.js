@@ -288,7 +288,7 @@
     if (!b || b.w < 1 || b.h < 1) {
       v.z = 1; v.x = W / 2 - 300; v.y = H / 2 - 220;
     } else {
-      var pad = 70;
+      var pad = Math.max(20, Math.min(70, W * 0.09));
       var z = clamp(Math.min((W - pad * 2) / b.w, (H - pad * 2) / b.h), 0.15, 1.35);
       v.z = z;
       v.x = W / 2 - (b.x + b.w / 2) * z;
