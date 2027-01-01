@@ -879,7 +879,10 @@
     else if (o.type === 'path') drawPath(c, o);
     else if (o.type === 'text') drawTextObj(c, o);
     else if (o.type === 'symbol') {
-      withRot(c, o, function () { drawSymbolInto(c, o.sym, o.w, o.h, o.color || '#0F2A3D', o.strokeW || 2.4); });
+      withRot(c, o, function () { drawSymbolInto(c, o.sym, o.w, o.h, ink(o.color || '#0F2A3D'), o.strokeW || 2.4); });
+    }
+    else if (o.type === 'sticker') {
+      withRot(c, o, function () { drawStickerInto(c, o.kind, o.w, o.h, ink(o.color || '#0F2A3D'), o.strokeW || 4); });
     }
   }
 
