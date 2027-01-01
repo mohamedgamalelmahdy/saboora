@@ -4,11 +4,11 @@
   'use strict';
 
   var NOTE_COLORS = [
-    { bg: '#FFE9A8', bar: '#F2A33C' },
-    { bg: '#CFE8F7', bar: '#4FA3D1' },
-    { bg: '#D6EFD8', bar: '#57A876' },
-    { bg: '#FBD9E3', bar: '#E37FA0' },
-    { bg: '#E6DEF9', bar: '#8B7FD4' }
+    { bg: '#FFF0BE', bg2: '#FFE39B', bar: '#F2A33C' },
+    { bg: '#D8EEFB', bg2: '#C4E4F6', bar: '#4FA3D1' },
+    { bg: '#DEF3E2', bg2: '#C9EAD0', bar: '#57A876' },
+    { bg: '#FCE0E8', bg2: '#F8CBD9', bar: '#E37FA0' },
+    { bg: '#EAE4FB', bg2: '#DDD3F7', bar: '#8B7FD4' }
   ];
   var INK = ['#0F2A3D', '#F2A33C', '#D9534F', '#2E9E6B', '#3E7CB1', '#7C8B99'];
   var LS_KEY = 'saboora.v2';
@@ -430,17 +430,27 @@
     var col = SB.NOTE_COLORS[o.color == null ? 0 : o.color] || SB.NOTE_COLORS[0];
     var skipText = session.editing && session.editing.id === o.id;
     withRot(c, o, function () {
-      c.save();
-      c.shadowColor = 'rgba(15,42,61,.16)';
-      c.shadowBlur = 16; c.shadowOffsetY = 6;
-      roundRect(c, 0, 0, o.w, o.h, 10);
-      c.fillStyle = col.bg; c.fill();
-      c.restore();
+      /* cheap paper shadow: offset translucent layer (no blur = fast on old phones) */
+      roundRect(c, 3, 5, o.w, o.h, 12);
+      c.fillStyle = 'rgba(15,42,61,.13)'; c.fill();
+      roundRect(c, 1, 2, o.w, o.h, 12);
+      c.fillStyle = 'rgba(15,42,61,.07)'; c.fill();
+
+      var pg = c.createLinearGradient(0, 0, 0, o.h);
+      pg.addColorStop(0, col.bg); pg.addColorStop(1, col.bg2 || col.bg);
+      roundRect(c, 0, 0, o.w, o.h, 12);
+      c.fillStyle = pg; c.fill();
 
       c.save();
-      roundRect(c, 0, 0, o.w, o.h, 10); c.clip();
+      roundRect(c, 0, 0, o.w, o.h, 12); c.clip();
+      c.fillStyle = 'rgba(255,255,255,.5)';
+      c.fillRect(0, 0, o.w, 3);
       c.fillStyle = col.bar;
-      c.fillRect(0, 0, o.w, 7);
+      c.fillRect(0, 0, o.w, 6);
+      /* folded corner */
+      c.beginPath();
+      c.moveTo(o.w - 20, o.h); c.lineTo(o.w, o.h - 20); c.lineTo(o.w, o.h); c.closePath();
+      c.fillStyle = 'rgba(15,42,61,.09)'; c.fill();
       c.restore();
 
       c.fillStyle = 'rgba(15,42,61,.55)';
@@ -614,6 +624,152 @@
   }
 
   SB.findAnchor = function (a, b, c2) { return findAnchor(a, b, c2); };
+  var DARK_MAP = {
+    '#20303D': '#E7EFF5', '#0F2A3D': '#DCE8F1', '#233241': '#E7EFF5',
+    '#5B7A90': '#8FADC2', '#7C8B99': '#9DB2C2', '#16405C': '#BFD4E4'
+  };
+  function ink(col) {
+    if (!SB.settings || SB.settings.theme !== 'dark') return col;
+    return DARK_MAP[col] || DARK_MAP[(col || '').toUpperCase()] || col;
+  }
+
+  var STICKERS = [
+    { id: 'star', label: 'نجمة', c: '#F2A33C' },
+    { id: 'check', label: 'صح', c: '#2E9E6B' },
+    { id: 'cross', label: 'خطأ', c: '#D9534F' },
+    { id: 'important', label: 'مهم', c: '#E4574C' },
+    { id: 'arrow', label: 'سهم', c: '#3E7CB1' },
+    { id: 'bolt', label: 'برق', c: '#F2A33C' },
+    { id: 'bubble', label: 'فقاعة كلام', c: '#3E7CB1' },
+    { id: 'frame', label: 'إطار', c: '#8B7FD4' },
+    { id: 'frameDash', label: 'إطار متقطع', c: '#7C8B99' },
+    { id: 'circleFrame', label: 'تأطير', c: '#E37FA0' },
+    { id: 'atom', label: 'ذرة', c: '#3E7CB1' },
+    { id: 'magnet', label: 'مغناطيس', c: '#D9534F' },
+    { id: 'lens', label: 'عدسة', c: '#4FA3D1' },
+    { id: 'triangle', label: 'مثلث', c: '#2E9E6B' },
+    { id: 'angle', label: 'زاوية', c: '#8B7FD4' },
+    { id: 'formula', label: 'V = I R', c: '#0F2A3D' }
+  ];
+
+  function starPath(c, cx, cy, R, r, n) {
+    n = n || 5;
+    for (var i = 0; i < n * 2; i++) {
+      var a = -Math.PI / 2 + i * Math.PI / n;
+      var rr = i % 2 ? r : R;
+      var x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.closePath();
+  }
+
+  function drawStickerInto(c, kind, w, h, color, lw) {
+    c.save();
+    c.strokeStyle = color; c.fillStyle = color;
+    c.lineWidth = lw || Math.max(2, Math.min(w, h) * 0.055);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    var cx = w / 2, cy = h / 2, m = Math.min(w, h);
+    if (kind === 'star') {
+      c.beginPath(); starPath(c, cx, cy, m * 0.46, m * 0.2, 5); c.fill();
+    } else if (kind === 'check') {
+      c.beginPath();
+      c.moveTo(w * 0.16, h * 0.54); c.lineTo(w * 0.4, h * 0.78); c.lineTo(w * 0.85, h * 0.24);
+      c.lineWidth = (lw || 3) * 1.5; c.stroke();
+    } else if (kind === 'cross') {
+      c.beginPath();
+      c.moveTo(w * 0.22, h * 0.22); c.lineTo(w * 0.78, h * 0.78);
+      c.moveTo(w * 0.78, h * 0.22); c.lineTo(w * 0.22, h * 0.78);
+      c.lineWidth = (lw || 3) * 1.5; c.stroke();
+    } else if (kind === 'important') {
+      c.beginPath(); c.arc(cx, cy, m * 0.44, 0, 6.2832); c.fill();
+      c.fillStyle = '#fff';
+      c.beginPath(); c.moveTo(cx, cy - m * 0.24); c.lineTo(cx, cy + m * 0.06);
+      c.lineWidth = m * 0.11; c.strokeStyle = '#fff'; c.stroke();
+      c.beginPath(); c.arc(cx, cy + m * 0.22, m * 0.065, 0, 6.2832); c.fill();
+    } else if (kind === 'arrow') {
+      var th = h * 0.3;
+      c.beginPath();
+      c.moveTo(w * 0.08, cy - th / 2); c.lineTo(w * 0.58, cy - th / 2);
+      c.lineTo(w * 0.58, cy - h * 0.34); c.lineTo(w * 0.94, cy);
+      c.lineTo(w * 0.58, cy + h * 0.34); c.lineTo(w * 0.58, cy + th / 2);
+      c.lineTo(w * 0.08, cy + th / 2); c.closePath(); c.fill();
+    } else if (kind === 'bolt') {
+      c.beginPath();
+      c.moveTo(w * 0.56, h * 0.06); c.lineTo(w * 0.2, h * 0.56); c.lineTo(w * 0.46, h * 0.56);
+      c.lineTo(w * 0.4, h * 0.94); c.lineTo(w * 0.8, h * 0.42); c.lineTo(w * 0.54, h * 0.42);
+      c.closePath(); c.fill();
+    } else if (kind === 'bubble') {
+      var r2 = m * 0.12;
+      c.beginPath();
+      c.moveTo(w * 0.1 + r2, h * 0.12);
+      c.arcTo(w * 0.94, h * 0.12, w * 0.94, h * 0.66, r2);
+      c.arcTo(w * 0.94, h * 0.66, w * 0.1, h * 0.66, r2);
+      c.lineTo(w * 0.34, h * 0.66); c.lineTo(w * 0.22, h * 0.9); c.lineTo(w * 0.44, h * 0.66);
+      c.lineTo(w * 0.1, h * 0.66);
+      c.arcTo(w * 0.06, h * 0.66, w * 0.06, h * 0.12, r2);
+      c.closePath(); c.stroke();
+    } else if (kind === 'frame' || kind === 'frameDash') {
+      var pad = Math.max(3, lw || 3);
+      c.beginPath();
+      var rr = m * 0.1;
+      c.moveTo(pad + rr, pad);
+      c.arcTo(w - pad, pad, w - pad, h - pad, rr);
+      c.arcTo(w - pad, h - pad, pad, h - pad, rr);
+      c.arcTo(pad, h - pad, pad, pad, rr);
+      c.arcTo(pad, pad, w - pad, pad, rr);
+      c.closePath();
+      if (kind === 'frameDash') c.setLineDash([12, 9]);
+      c.stroke();
+    } else if (kind === 'circleFrame') {
+      c.beginPath(); c.ellipse(cx, cy, w * 0.46, h * 0.44, 0, 0, 6.2832); c.stroke();
+    } else if (kind === 'atom') {
+      c.beginPath(); c.arc(cx, cy, m * 0.1, 0, 6.2832); c.fill();
+      for (var i = 0; i < 3; i++) {
+        c.save(); c.translate(cx, cy); c.rotate(i * Math.PI / 3);
+        c.beginPath(); c.ellipse(0, 0, m * 0.42, m * 0.17, 0, 0, 6.2832); c.stroke();
+        c.restore();
+      }
+    } else if (kind === 'magnet') {
+      var lw2 = Math.max(3, m * 0.14);
+      c.lineWidth = lw2;
+      c.beginPath();
+      c.arc(cx, h * 0.5, m * 0.3, Math.PI, 0, false);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(cx - m * 0.3, h * 0.5); c.lineTo(cx - m * 0.3, h * 0.84);
+      c.moveTo(cx + m * 0.3, h * 0.5); c.lineTo(cx + m * 0.3, h * 0.84);
+      c.stroke();
+      c.fillStyle = '#3E7CB1';
+      c.fillRect(cx - m * 0.3 - lw2 / 2, h * 0.84 - lw2, lw2, lw2);
+      c.fillRect(cx + m * 0.3 - lw2 / 2, h * 0.84 - lw2, lw2, lw2);
+    } else if (kind === 'lens') {
+      c.beginPath();
+      c.moveTo(cx, h * 0.1);
+      c.quadraticCurveTo(w * 0.86, cy, cx, h * 0.9);
+      c.quadraticCurveTo(w * 0.14, cy, cx, h * 0.1);
+      c.closePath(); c.stroke();
+    } else if (kind === 'triangle') {
+      c.beginPath();
+      c.moveTo(w * 0.1, h * 0.86); c.lineTo(w * 0.9, h * 0.86); c.lineTo(w * 0.1, h * 0.14);
+      c.closePath(); c.stroke();
+      c.beginPath();
+      c.moveTo(w * 0.1, h * 0.72); c.lineTo(w * 0.24, h * 0.72); c.lineTo(w * 0.24, h * 0.86);
+      c.stroke();
+    } else if (kind === 'angle') {
+      c.beginPath();
+      c.moveTo(w * 0.12, h * 0.86); c.lineTo(w * 0.9, h * 0.86);
+      c.moveTo(w * 0.12, h * 0.86); c.lineTo(w * 0.72, h * 0.16);
+      c.stroke();
+      c.beginPath(); c.arc(w * 0.12, h * 0.86, m * 0.3, -Math.PI * 0.32, 0, false); c.stroke();
+    } else if (kind === 'formula') {
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.direction = 'ltr';
+      c.font = '800 ' + Math.round(Math.min(h * 0.5, w * 0.24)) + 'px Cairo, system-ui, sans-serif';
+      c.fillText('V = I R', cx, cy);
+    }
+    c.restore();
+  }
+
   function lead(c, x1, y1, x2, y2) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
 
   function drawSymbolInto(c, id, w, h, color, lw) {
@@ -735,7 +891,7 @@
     var ox = ((v.x % step) + step) % step;
     var oy = ((v.y % step) + step) % step;
     c.save();
-    c.fillStyle = '#DCE3E9';
+    c.fillStyle = (SB.settings && SB.settings.theme === 'dark') ? '#26374380' : '#DCE3E9';
     var r = Math.max(1, Math.min(1.5, 1.2 * v.z));
     for (var x = ox; x < W; x += step) {
       for (var y = oy; y < H; y += step) {
@@ -873,6 +1029,9 @@
 
   SB.initCanvas = initCanvas;
   SB.symbols = SYMBOLS;
+  SB.stickers = STICKERS;
+  SB.drawStickerInto = drawStickerInto;
+  SB.ink = ink;
   SB.drawSymbolInto = drawSymbolInto;
   SB.render = render;
   SB.paintScene = paintScene;
