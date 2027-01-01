@@ -888,6 +888,7 @@
 
   function drawDots(c) {
     if (SB.settings && SB.settings.grid === false) return;
+    if (action) return; /* skip the dot grid while dragging/zooming: keeps old phones smooth */
     var v = SB.view();
     var step = 26 * v.z;
     if (step < 9) return;
