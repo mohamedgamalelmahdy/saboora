@@ -868,6 +868,7 @@
       if (SB.saveNow()) toast('تم الحفظ');
     });
     document.getElementById('btnCalc').addEventListener('click', toggleCalc);
+    document.getElementById('btnSymbols').addEventListener('click', toggleSymbols);
     document.getElementById('btnMenu').addEventListener('click', toggleMenu);
     document.getElementById('importFile').addEventListener('change', function (e) {
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
