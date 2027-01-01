@@ -596,10 +596,9 @@
     var z = SB.view().z;
     if (o.type === 'line' || o.type === 'arrow' || o.type === 'path') {
       c.save();
-      c.strokeStyle = '#F2A33C'; c.lineWidth = 1.5 / z; c.setLineDash([6 / z, 4 / z]);
+      c.strokeStyle = '#F2A33C'; c.lineWidth = 2.2 / z;
       var b = SB.bbox(o), pad = 8 / z;
       c.strokeRect(b.x - pad, b.y - pad, b.w + pad * 2, b.h + pad * 2);
-      c.setLineDash([]);
       var ends = o.type === 'path' ? [o.points[0], o.points[o.points.length - 1]] : [[o.x1, o.y1], [o.x2, o.y2]];
       ends.forEach(function (p) {
         c.beginPath(); c.arc(p[0], p[1], 6 / z, 0, 6.2832);
@@ -611,9 +610,10 @@
     c.save();
     var ctr = SB.center(o);
     c.translate(ctr.x, ctr.y); if (o.rot) c.rotate(o.rot); c.translate(-o.w / 2, -o.h / 2);
-    c.strokeStyle = '#F2A33C'; c.lineWidth = 1.5 / z; c.setLineDash([6 / z, 4 / z]);
-    c.strokeRect(-3 / z, -3 / z, o.w + 6 / z, o.h + 6 / z);
-    c.setLineDash([]);
+    c.shadowColor = 'rgba(242,163,60,.45)'; c.shadowBlur = 10 / z;
+    c.strokeStyle = '#F2A33C'; c.lineWidth = 2.4 / z;
+    c.strokeRect(-4 / z, -4 / z, o.w + 8 / z, o.h + 8 / z);
+    c.shadowBlur = 0;
     var s = 9 / z;
     handlePositions(o).forEach(function (p, i) {
       var lp = SB.toLocal(o, p.x, p.y);
@@ -798,6 +798,10 @@
       }
       var o = SB.objectAt(w.x, w.y);
       if (o) {
+        if (session.sel === o.id) {
+          action = { kind: 'tapdelete', obj: o, start: p, moved: false };
+          return;
+        }
         session.sel = o.id;
         action = { kind: 'drag', obj: o, start: p, orig: SB.deep(o), moved: false };
         SB.markDirty(); if (SB.onSelection) SB.onSelection(o);
@@ -890,6 +894,16 @@
       SB.view().x = action.vx + (p.x - action.start.x);
       SB.view().y = action.vy + (p.y - action.start.y);
       SB.markDirty(); return;
+    }
+
+    if (action.kind === 'tapdelete') {
+      var ddx = (p.x - action.start.x), ddy = (p.y - action.start.y);
+      if (Math.hypot(ddx, ddy) < 7) return;
+      action.kind = 'drag';
+      action.orig = SB.deep(action.obj);
+      action.moved = false;
+      SB.pushHistory();
+      action.moved = true;
     }
 
     if (action.kind === 'drag') {
@@ -1011,6 +1025,15 @@
         setTool('select', true);
       }
       SB.markDirty(); SB.scheduleSave();
+    }
+
+    if (a.kind === 'tapdelete') {
+      SB.pushHistory();
+      SB.deleteObj(a.obj.id);
+      session.sel = null;
+      if (SB.onSelection) SB.onSelection(null);
+      SB.markDirty(); SB.scheduleSave();
+      if (SB.toast) SB.toast('تم المسح');
     }
 
     if (a.kind === 'drag' || a.kind === 'resize' || a.kind === 'rotate') { SB.scheduleSave(); }
